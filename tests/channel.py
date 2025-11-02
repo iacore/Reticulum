@@ -416,7 +416,8 @@ class TestChannel(unittest.TestCase):
             count = writer.write(data.encode("utf-8"))
             writer.flush()
             write_finished = True
-        threading.Thread(target=write_thread, name="Write Thread", daemon=True).start()
+        thr_write = threading.Thread(target=write_thread, name="Write Thread")
+        thr_write.start()
 
         while not write_finished or next(filter(lambda x: x.state != MessageState.MSGSTATE_DELIVERED,
                                                 self.h.outlet.packets), None) is not None:
@@ -436,7 +437,7 @@ class TestChannel(unittest.TestCase):
             nonlocal read_finished, result
             result = reader.read()
             read_finished = True
-        threading.Thread(target=read_thread, name="Read Thread", daemon=True).start()
+        threading.Thread(target=read_thread, name="Read Thread").start()
 
         timeout_at = time.time() + 7
         while not read_finished and time.time() < timeout_at:
@@ -448,6 +449,9 @@ class TestChannel(unittest.TestCase):
         decoded = result.decode("utf-8")
 
         self.assertSequenceEqual(data, decoded)
+
+        writer.close()
+        thr_write.join()
 
     def test_buffer_small_with_callback(self):
         callbacks = 0
