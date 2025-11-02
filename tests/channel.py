@@ -415,7 +415,6 @@ class TestChannel(unittest.TestCase):
             nonlocal count, write_finished
             count = writer.write(data.encode("utf-8"))
             writer.flush()
-            writer.close()
             write_finished = True
         threading.Thread(target=write_thread, name="Write Thread", daemon=True).start()
 
